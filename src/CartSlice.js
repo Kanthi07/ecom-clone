@@ -13,11 +13,41 @@ let cartSlice = createSlice({
                 let finalObject = {...action.payload,quantity:1};
                 state.push(finalObject);
             }
-        }
+        },
+        incrementQuantity: (state, action) => {
+            const targetName = typeof action.payload === "string" ? action.payload : action.payload?.name;
+            const existingItem = state.find((item) => item.name === targetName);
+            if (existingItem) {
+                existingItem.quantity += 1;
+            }
+        },
+        decrementQuantity: (state, action) => {
+            const targetName = typeof action.payload === "string" ? action.payload : action.payload?.name;
+            const existingItem = state.find((item) => item.name === targetName);
+            if (!existingItem) return;
+            if (existingItem.quantity > 1) {
+                existingItem.quantity -= 1;
+            } else {
+                return state.filter((item) => item.name !== targetName);
+            }
+        },
+        removeFromCart: (state, action) => {
+            const targetName = typeof action.payload === "string" ? action.payload : action.payload?.name;
+            return state.filter((item) => item.name !== targetName);
+        },
+        clearCart: () => {
+            return [];
+        },
     }
 });
 
-export const {addToCart} = cartSlice.actions; 
+export const {
+    addToCart,
+    incrementQuantity,
+    decrementQuantity,
+    removeFromCart,
+    clearCart,
+} = cartSlice.actions; 
 
 //Export the slice then imported by store 
 export default cartSlice.reducer

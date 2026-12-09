@@ -1,8 +1,11 @@
 
-import React from "react";
-import "./AboutUS.css";
+import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
+import "./AboutUs.css";
 
 function AboutUs() {
+  const navigate = useNavigate();
+
   return (
     <div className="about-page">
 
@@ -16,7 +19,9 @@ function AboutUs() {
             Get fresh vegetables, fruits, dairy products and
             more delivered right to your doorstep.
           </p>
-          <button>Start Shopping →</button>
+          <button type="button" onClick={() => navigate("/veg")}>
+            Start Shopping →
+          </button>
         </div>
 
         <div className="about-hero-image">
@@ -88,12 +93,24 @@ function AboutUs() {
         <p>Explore our wide range of shopping categories.</p>
 
         <div className="services-grid">
-          <div>🥦 <h3>Vegetables</h3></div>
-          <div>🍎 <h3>Fruits</h3></div>
-          <div>🥛 <h3>Dairy Products</h3></div>
-          <div>🍗 <h3>Meat & Seafood</h3></div>
-          <div>🍪 <h3>Snacks</h3></div>
-          <div>🧴 <h3>Daily Essentials</h3></div>
+          <div onClick={() => navigate("/veg")} style={{ cursor: "pointer" }}>
+            🥦 <h3>Vegetables</h3>
+          </div>
+          <div onClick={() => navigate("/veg")} style={{ cursor: "pointer" }}>
+            🍎 <h3>Fruits</h3>
+          </div>
+          <div onClick={() => navigate("/home")} style={{ cursor: "pointer" }}>
+            🥛 <h3>Dairy Products</h3>
+          </div>
+          <div onClick={() => navigate("/nonveg")} style={{ cursor: "pointer" }}>
+            🍗 <h3>Meat & Seafood</h3>
+          </div>
+          <div onClick={() => navigate("/home")} style={{ cursor: "pointer" }}>
+            🍪 <h3>Snacks</h3>
+          </div>
+          <div onClick={() => navigate("/home")} style={{ cursor: "pointer" }}>
+            🧴 <h3>Daily Essentials</h3>
+          </div>
         </div>
       </section>
 
@@ -103,7 +120,12 @@ function AboutUs() {
         <p>
           Have questions or suggestions? We'd love to hear from you.
         </p>
-        <button>Contact Us →</button>
+        <button
+          type="button"
+          onClick={() => toast.info("Contact us at support@blinkitdemo.com")}
+        >
+          Contact Us →
+        </button>
       </section>
 
     </div>

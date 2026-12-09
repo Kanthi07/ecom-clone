@@ -1,9 +1,13 @@
 
-import React from "react";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { toast } from "react-toastify";
+import { addToCart } from "./CartSlice";
 import "./Home.css";
 
 const categories = [
-  { name: "Fruits & Vegetables", emoji: "🥑" },
+  { name: "Fruits & Vegetables", emoji: "🥑", route: "/veg" },
   { name: "Dairy & Breakfast", emoji: "🥛" },
   { name: "Snacks & Munchies", emoji: "🍿" },
   { name: "Cold Drinks", emoji: "🥤" },
@@ -14,15 +18,49 @@ const categories = [
 ];
 
 const products = [
-  { id: 1, name: "Amul Taaza Milk", quantity: "500 ml", price: 29, oldPrice: 32, emoji: "🥛" },
-  { id: 2, name: "Fresh Bananas", quantity: "6 pcs", price: 40, oldPrice: 50, emoji: "🍌" },
-  { id: 3, name: "Potato Chips", quantity: "52 g", price: 20, oldPrice: 25, emoji: "🍟" },
-  { id: 4, name: "Coca Cola", quantity: "750 ml", price: 40, oldPrice: 45, emoji: "🥤" },
-  { id: 5, name: "Fresh Tomatoes", quantity: "500 g", price: 25, oldPrice: 30, emoji: "🍅" },
-  { id: 6, name: "Brown Bread", quantity: "400 g", price: 45, oldPrice: 50, emoji: "🍞" },
+  { id: 1, name: "Amul Taaza Milk", quantity: "500 ml", price: 29, oldPrice: 32, emoji: "🥛", category: "Dairy & Breakfast" },
+  { id: 2, name: "Fresh Bananas", quantity: "6 pcs", price: 40, oldPrice: 50, emoji: "🍌", category: "Fruits & Vegetables" },
+  { id: 3, name: "Potato Chips", quantity: "52 g", price: 20, oldPrice: 25, emoji: "🍟", category: "Snacks & Munchies" },
+  { id: 4, name: "Coca Cola", quantity: "750 ml", price: 40, oldPrice: 45, emoji: "🥤", category: "Cold Drinks" },
+  { id: 5, name: "Fresh Tomatoes", quantity: "500 g", price: 25, oldPrice: 30, emoji: "🍅", category: "Fruits & Vegetables" },
+  { id: 6, name: "Brown Bread", quantity: "400 g", price: 45, oldPrice: 50, emoji: "🍞", category: "Bakery & Biscuits" },
 ];
 
 function Home() {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("All");
+
+  const filteredProducts = products.filter((product) => {
+    const matchesCategory =
+      selectedCategory === "All" || product.category === selectedCategory;
+    const matchesSearch = product.name
+      .toLowerCase()
+      .includes(searchTerm.trim().toLowerCase());
+    return matchesCategory && matchesSearch;
+  });
+
+  const handleAddToCart = (product) => {
+    dispatch(addToCart(product));
+    toast.success(`${product.name} added to cart!`);
+  };
+
+  const handleCategoryClick = (category) => {
+    if (category.route) {
+      navigate(category.route);
+      return;
+    }
+    const nextCategory =
+      selectedCategory === category.name ? "All" : category.name;
+    setSelectedCategory(nextCategory);
+    if (nextCategory === "All") {
+      toast.info("Showing all Best Sellers");
+    } else {
+      toast.info(`Filtered Best Sellers: ${category.name}`);
+    }
+  };
+
   return (
     <div className="home">
 
@@ -35,7 +73,19 @@ function Home() {
           <p>Hyderabad, India ⌄</p>
         </div>
 
-        <div className="profile">👤</div>
+        <div
+          className="profile"
+          onClick={() => toast.info("Delivering to Hyderabad, India in 10 minutes!")}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              toast.info("Delivering to Hyderabad, India in 10 minutes!");
+            }
+          }}
+        >
+          👤
+        </div>
       </header>
 
       {/* Search */}
@@ -43,8 +93,10 @@ function Home() {
         <input
           type="text"
           placeholder="Search for groceries, vegetables and more..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
         />
-        <button>🔍</button>
+        <button type="button" aria-label="Search groceries">🔍</button>
       </div>
 
       {/* Banner */}
@@ -53,7 +105,7 @@ function Home() {
           <p className="banner-small">EVERYDAY ESSENTIALS</p>
           <h1>Groceries at your doorstep!</h1>
           <p>Fresh products. Great prices. Fast delivery.</p>
-          <button>Shop Now →</button>
+          <button type="button" onClick={() => navigate("/veg")}>Shop Now →</button>
         </div>
         <div className="banner-image">🛒🥦🍎</div>
       </section>
@@ -64,7 +116,11 @@ function Home() {
 
         <div className="category-grid">
           {categories.map((category) => (
-            <div className="category-card" key={category.name}>
+            <div
+              className="category-card"
+              key={category.name}
+              onClick={() => handleCategoryClick(category)}
+            >
               <div className="category-image">{category.emoji}</div>
               <p>{category.name}</p>
             </div>
@@ -75,33 +131,43 @@ function Home() {
       {/* Products */}
       <section className="section">
         <div className="section-heading">
-          <h2>Best Sellers</h2>
-          <a href="#">See all →</a>
+          <h2>
+            {selectedCategory === "All" ? "Best Sellers" : selectedCategory}
+          </h2>
+          <Link to="/veg">See all →</Link>
         </div>
 
-        <div className="product-grid">
-          {products.map((product) => (
-            <div className="product-card" key={product.id}>
-              <div className="product-image">
-                {product.emoji}
-                <span>10 min</span>
-              </div>
+        {filteredProducts.length === 0 ? (
+          <p style={{ padding: "20px 0", color: "#666" }}>
+            No products found matching your filter.
+          </p>
+        ) : (
+          <div className="product-grid">
+            {filteredProducts.map((product) => (
+              <div className="product-card" key={product.id}>
+                <div className="product-image">
+                  {product.emoji}
+                  <span>10 min</span>
+                </div>
 
-              <div className="product-info">
-                <h3>{product.name}</h3>
-                <p>{product.quantity}</p>
+                <div className="product-info">
+                  <h3>{product.name}</h3>
+                  <p>{product.quantity}</p>
 
-                <div className="product-bottom">
-                  <div>
-                    <strong>₹{product.price}</strong>
-                    <del>₹{product.oldPrice}</del>
+                  <div className="product-bottom">
+                    <div>
+                      <strong>₹{product.price}</strong>
+                      <del>₹{product.oldPrice}</del>
+                    </div>
+                    <button type="button" onClick={() => handleAddToCart(product)}>
+                      ADD
+                    </button>
                   </div>
-                  <button>ADD</button>
                 </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </section>
 
     </div>

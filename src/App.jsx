@@ -1,5 +1,7 @@
 import { BrowserRouter, Link, Navigate, NavLink, Route, Routes } from "react-router-dom";
 import { useSelector } from "react-redux";
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 import Home from "./Home";
 import Veg from "./Veg";
 import NonVeg from "./NonVeg";
@@ -9,14 +11,16 @@ import "./App.css";
 
 function App() {
   let cartItems = useSelector(globalState => globalState.cart); 
+  let totalItemsCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
   return (
     <BrowserRouter>
+      <ToastContainer position="top-center" autoClose={3000} />
       <nav className="app-nav" aria-label="Primary">
         <NavLink to="/home">Home</NavLink>
         <NavLink to="/veg">Veg</NavLink>
         <NavLink to="/nonveg">NonVeg</NavLink>
         <NavLink to="/aboutus">AboutUS</NavLink>
-        <Link to='/cart'>Cart {cartItems.length}</Link>
+        <Link to='/cart'>Cart {totalItemsCount}</Link>
       </nav>
 
       <Routes>
