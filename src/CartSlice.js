@@ -32,8 +32,12 @@ let cartSlice = createSlice({
             }
         },
         removeFromCart: (state, action) => {
-            const targetName = typeof action.payload === "string" ? action.payload : action.payload?.name;
-            return state.filter((item) => item.name !== targetName);
+            let itemindex = state.findIndex(
+                (item) => item.name === action.payload.name
+            );
+            if (itemindex !== -1) {
+                state.splice(itemindex, 1);
+            }
         },
         clearCart: () => {
             return [];

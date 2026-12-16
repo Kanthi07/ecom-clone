@@ -96,6 +96,16 @@ function Home() {
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
+        {searchTerm && (
+          <button
+            type="button"
+            className="search-clear"
+            aria-label="Clear search"
+            onClick={() => setSearchTerm("")}
+          >
+            ✕
+          </button>
+        )}
         <button type="button" aria-label="Search groceries">🔍</button>
       </div>
 
@@ -117,7 +127,7 @@ function Home() {
         <div className="category-grid">
           {categories.map((category) => (
             <div
-              className="category-card"
+              className={`category-card ${selectedCategory === category.name ? "active" : ""}`}
               key={category.name}
               onClick={() => handleCategoryClick(category)}
             >
@@ -134,38 +144,57 @@ function Home() {
           <h2>
             {selectedCategory === "All" ? "Best Sellers" : selectedCategory}
           </h2>
-          <Link to="/veg">See all →</Link>
+          <div className="section-heading-actions">
+            {selectedCategory !== "All" && (
+              <button
+                type="button"
+                className="clear-filter-btn"
+                onClick={() => setSelectedCategory("All")}
+              >
+                Show all
+              </button>
+            )}
+            <Link to="/veg">See all →</Link>
+          </div>
         </div>
 
         {filteredProducts.length === 0 ? (
-          <p style={{ padding: "20px 0", color: "#666" }}>
+          <p className="empty-products">
             No products found matching your filter.
           </p>
         ) : (
           <div className="product-grid">
-            {filteredProducts.map((product) => (
-              <div className="product-card" key={product.id}>
-                <div className="product-image">
-                  {product.emoji}
-                  <span>10 min</span>
-                </div>
+            {filteredProducts.map((product) => {
+              const discountPercent = Math.round(
+                ((product.oldPrice - product.price) / product.oldPrice) * 100,
+              );
+              return (
+                <div className="product-card" key={product.id}>
+                  <div className="product-image">
+                    {product.emoji}
+                    <span className="delivery-badge">⚡ 10 min</span>
+                    {discountPercent > 0 && (
+                      <span className="discount-badge">{discountPercent}% OFF</span>
+                    )}
+                  </div>
 
-                <div className="product-info">
-                  <h3>{product.name}</h3>
-                  <p>{product.quantity}</p>
+                  <div className="product-info">
+                    <h3>{product.name}</h3>
+                    <p>{product.quantity}</p>
 
-                  <div className="product-bottom">
-                    <div>
-                      <strong>₹{product.price}</strong>
-                      <del>₹{product.oldPrice}</del>
+                    <div className="product-bottom">
+                      <div>
+                        <strong>₹{product.price}</strong>
+                        <del>₹{product.oldPrice}</del>
+                      </div>
+                      <button type="button" onClick={() => handleAddToCart(product)}>
+                        ADD
+                      </button>
                     </div>
-                    <button type="button" onClick={() => handleAddToCart(product)}>
-                      ADD
-                    </button>
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </section>

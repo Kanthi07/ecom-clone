@@ -14,7 +14,7 @@ function App() {
   let totalItemsCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
   return (
     <BrowserRouter>
-      <ToastContainer position="top-center" autoClose={3000} />
+      <ToastContainer position="top-center" autoClose={3000} theme="colored" />
       <nav className="app-nav" aria-label="Primary">
         <NavLink to="/home">Home</NavLink>
         <NavLink to="/veg">Veg</NavLink>

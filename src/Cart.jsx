@@ -1,5 +1,6 @@
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
+import QRCode from "react-qr-code";
 import { toast } from "react-toastify";
 import {
   clearCart,
@@ -14,26 +15,33 @@ function Cart() {
   let navigate = useNavigate();
 
   let totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
-  let totalPrice = cartItems.reduce(
-    (sum, item) => sum + item.price * item.quantity,
+  let totalAmount = cartItems.reduce(
+    (total, item) => total + item.price * item.quantity,
     0,
   );
-  let totalSavings = cartItems.reduce(
-    (sum, item) =>
-      sum + ((item.oldPrice ? item.oldPrice - item.price : 0) * item.quantity),
-    0,
-  );
+  // let totalSavings = cartItems.reduce(
+  //   (sum, item) =>
+  //     sum + ((item.oldPrice ? item.oldPrice - item.price : 0) * item.quantity),
+  //   0,
+  // );
+
+  const handleIncrement = (item) => {
+    dispatch(incrementQuantity(item.name));
+    toast.success(`${item.name} quantity increased`);
+  };
 
   const handleDecrement = (item) => {
     dispatch(decrementQuantity(item.name));
     if (item.quantity === 1) {
-      toast.info(`${item.name} removed from cart`);
+      toast.error(`${item.name} removed from cart`);
+    } else {
+      toast.info(`${item.name} quantity decreased`);
     }
   };
 
   const handleRemove = (item) => {
-    dispatch(removeFromCart(item.name));
-    toast.info(`${item.name} removed from cart`);
+    dispatch(removeFromCart(item));
+    toast.error(`${item.name} removed from cart`);
   };
 
   const handleClearCart = () => {
@@ -52,7 +60,7 @@ function Cart() {
       {cartItems.length === 0 ? (
         <div style={{ marginTop: "12px" }}>
           <p>Your cart is empty.</p>
-          <button
+          {/* <button
             type="button"
             onClick={() => navigate("/veg")}
             style={{
@@ -67,7 +75,7 @@ function Cart() {
             }}
           >
             Browse Products
-          </button>
+          </button> */}
         </div>
       ) : (
         <>
@@ -112,7 +120,7 @@ function Cart() {
                     </span>
                     <button
                       type="button"
-                      onClick={() => dispatch(incrementQuantity(item.name))}
+                      onClick={() => handleIncrement(item)}
                       aria-label={`Increase ${item.name} quantity`}
                       style={{
                         padding: "4px 10px",
@@ -151,15 +159,35 @@ function Cart() {
           </ul>
 
           <div style={{ marginTop: "16px" }}>
-            {totalSavings > 0 && (
+            {/* {totalSavings > 0 && (
               <p style={{ color: "#168b43", marginBottom: "6px" }}>
                 You save ₹{totalSavings} on this order!
               </p>
-            )}
-            <h3>Total: ₹{totalPrice}</h3>
+            )} */}
+            <h3>The total Amount: ₹{totalAmount}</h3>
+
+            <div
+              style={{
+                marginTop: "16px",
+                padding: "16px",
+                background: "white",
+                borderRadius: "10px",
+                border: "1px solid #eee",
+                display: "inline-block",
+                textAlign: "center",
+              }}
+            >
+              <p style={{ marginBottom: "10px", fontWeight: "bold", color: "#222" }}>
+                Scan to Pay via UPI
+              </p>
+              <QRCode
+                value={`upi://pay?pa=kanthib1234@okici&pn=Blinkitstores&am=${totalAmount.toFixed(2)}&cu=INR`}
+                size={160}
+              />
+            </div>
 
             <div style={{ display: "flex", gap: "12px", marginTop: "14px", flexWrap: "wrap" }}>
-              <button
+              {/* <button
                 type="button"
                 onClick={handlePlaceOrder}
                 style={{
@@ -173,7 +201,7 @@ function Cart() {
                 }}
               >
                 Place Order
-              </button>
+              </button> */}
               <button
                 type="button"
                 onClick={handleClearCart}

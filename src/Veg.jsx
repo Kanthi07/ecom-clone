@@ -4,6 +4,8 @@ import { useDispatch } from "react-redux";
 import { toast } from "react-toastify";
 import { addToCart } from "./CartSlice";
 import "./Veg.css";
+import { QRCode } from 'react-qr-code';	
+
 
 const vegetables = [
   { id: 1, name: "Tomato", quantity: "500 g", price: 25, oldPrice: 30, emoji: "🍅", category: "Fresh Vegetables" },
@@ -39,6 +41,7 @@ function Veg() {
   const handleAddToCart = (item) => {
     dispatch(addToCart(item));
     toast.success(`${item.name} added to cart!`);
+
   };
 
   return (
