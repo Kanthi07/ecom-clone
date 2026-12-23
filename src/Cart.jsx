@@ -3,6 +3,8 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import QRCode from "react-qr-code";
 import emailjs from "@emailjs/browser";
+import Swal from "sweetalert2";
+import confetti from "canvas-confetti";
 import { toast } from "react-toastify";
 import {
   clearCart,
@@ -91,7 +93,43 @@ function Cart() {
         "-ZuK_fpxCqkxIe53t",
       )
       .then(() => {
-        alert("✅ Email sent successfully");
+        Swal.fire({
+          icon: "warning",
+
+          title: " Order Placed!",
+          text: `Your order has been placed successfully.\nOrder ID: ${12345}`,
+
+          showConfirmButton: true,
+          confirmButtonText: "Track Order",
+          confirmButtonColor: "#2563eb",
+
+          showCancelButton: true,
+          cancelButtonText: "Close",
+          cancelButtonColor: "#ef4444",
+
+          timer: 3000,
+          timerProgressBar: true,
+        }).then(() => {
+          const duration = 5 * 1000; // 5 seconds
+          const end = Date.now() + duration;
+
+          (function frame() {
+            confetti({
+              particleCount: 30,
+              angle: 90, // straight up
+              spread: 30,
+              startVelocity: 20, // slower = float effect
+              origin: { x: Math.random(), y: 1.2 }, // start below screen
+              gravity: -0.3, // negative gravity = go up
+              colors: ["#FF0000", "#00FF00", "#0000FF", "#FFFF00", "#FF69B4"], // balloon-like colors
+              shapes: ["circle"], // circle looks more like balloons
+            });
+
+            if (Date.now() < end) {
+              requestAnimationFrame(frame);
+            }
+          })();
+        });
       })
       .catch((error) => {
         console.error(error);
@@ -102,9 +140,48 @@ function Cart() {
       });
   };
 
+  const notification = () => {
+    Swal.fire({
+      icon: "success",
+      title: "🎉 Order Placed!",
+      text: "Your order has been placed successfully.",
+      confirmButtonText: "OK",
+    }).then(() => {
+      confetti({
+        particleCount: 3000,
+        spread: 120,
+      });
+    });
+  };
+
   return (
     <div style={{ padding: "20px", textAlign: "left" }}>
-      <h2>Your Cart ({totalItems})</h2>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "12px",
+          flexWrap: "wrap",
+        }}
+      >
+        <h2>Your Cart ({totalItems})</h2>
+        <button
+          type="button"
+          onClick={notification}
+          style={{
+            padding: "8px 16px",
+            background: "#2563eb",
+            color: "white",
+            border: "none",
+            borderRadius: "6px",
+            cursor: "pointer",
+            fontWeight: "bold",
+          }}
+        >
+          Notify!
+        </button>
+      </div>
       {cartItems.length === 0 ? (
         <div style={{ marginTop: "12px" }}>
           <p>Your cart is empty.</p>
