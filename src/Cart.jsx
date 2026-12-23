@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import QRCode from "react-qr-code";
+import emailjs from "@emailjs/browser";
 import { toast } from "react-toastify";
 import {
   clearCart,
@@ -13,12 +15,17 @@ function Cart() {
   let cartItems = useSelector((globalState) => globalState.cart);
   let dispatch = useDispatch();
   let navigate = useNavigate();
+  const [customerEmail, setCustomerEmail] = useState("");
 
   let totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
   let totalAmount = cartItems.reduce(
     (total, item) => total + item.price * item.quantity,
     0,
   );
+  let platformFee = totalAmount * 0.05;
+  let tax = totalAmount * 0.18;
+  let hissa= totalAmount* 0.05;
+  let finalAmount = totalAmount + platformFee + tax+hissa;
   // let totalSavings = cartItems.reduce(
   //   (sum, item) =>
   //     sum + ((item.oldPrice ? item.oldPrice - item.price : 0) * item.quantity),
@@ -52,6 +59,47 @@ function Cart() {
   const handlePlaceOrder = () => {
     dispatch(clearCart());
     toast.success("Order placed successfully! Delivery in 10 minutes.");
+  };
+
+  const templateParams = {
+    order_id: "ORDER123",
+    orders: cartItems.map((item) => ({
+      name: item.name,
+      price: (item.price * item.quantity).toFixed(2),
+      units: item.quantity,
+    })),
+    cost: {
+      shipping: platformFee.toFixed(2),
+      tax: tax.toFixed(2),
+      cut: hissa.toFixed(2),
+      total: finalAmount.toFixed(2),
+    },
+    email: customerEmail,
+  };
+
+  let handleCheckout = () => {
+    if (!customerEmail.trim()) {
+      alert("Please enter your Gmail address");
+      return;
+    }
+
+    emailjs
+      .send(
+        "service_jyfunpg",
+        "template_nfevwok",
+        templateParams,
+        "-ZuK_fpxCqkxIe53t",
+      )
+      .then(() => {
+        alert("✅ Email sent successfully");
+      })
+      .catch((error) => {
+        console.error(error);
+        alert(
+          "❌ Email sending failed: " +
+            (error?.text || error?.message || "Please try again"),
+        );
+      });
   };
 
   return (
@@ -164,7 +212,10 @@ function Cart() {
                 You save ₹{totalSavings} on this order!
               </p>
             )} */}
-            <h3>The total Amount: ₹{totalAmount}</h3>
+            <p style={{ marginBottom: "4px" }}>Subtotal: ₹{totalAmount.toFixed(2)}</p>
+            <p style={{ marginBottom: "4px" }}>Platform Fee (5%): ₹{platformFee.toFixed(2)}</p>
+            <p style={{ marginBottom: "8px" }}>Tax (18%): ₹{tax.toFixed(2)}</p>
+            <h3>The total Amount: ₹{finalAmount.toFixed(2)}</h3>
 
             <div
               style={{
@@ -181,8 +232,39 @@ function Cart() {
                 Scan to Pay via UPI
               </p>
               <QRCode
-                value={`upi://pay?pa=kanthib1234@okici&pn=Blinkitstores&am=${totalAmount.toFixed(2)}&cu=INR`}
+                value={`upi://pay?pa=kanthib1234@okici&pn=Blinkitstores&am=${finalAmount.toFixed(2)}&cu=INR`}
                 size={160}
+              />
+            </div>
+
+            <div
+              style={{
+                marginTop: "16px",
+                display: "flex",
+                flexDirection: "column",
+                gap: "8px",
+                maxWidth: "360px",
+              }}
+            >
+              <label
+                htmlFor="customer-email"
+                style={{ fontWeight: "600", fontSize: "14px" }}
+              >
+                📧 Enter your Gmail to receive order confirmation
+              </label>
+              <input
+                id="customer-email"
+                type="email"
+                value={customerEmail}
+                onChange={(e) => setCustomerEmail(e.target.value)}
+                placeholder="you@example.com"
+                autoComplete="email"
+                style={{
+                  padding: "10px 12px",
+                  border: "1px solid #ccc",
+                  borderRadius: "6px",
+                  fontSize: "14px",
+                }}
               />
             </div>
 
@@ -202,6 +284,21 @@ function Cart() {
               >
                 Place Order
               </button> */}
+              <button
+                type="button"
+                onClick={handleCheckout}
+                style={{
+                  padding: "10px 20px",
+                  background: "#168b43",
+                  color: "white",
+                  border: "none",
+                  borderRadius: "6px",
+                  cursor: "pointer",
+                  fontWeight: "bold",
+                }}
+              >
+                ✅ Checkout & Send Email
+              </button>
               <button
                 type="button"
                 onClick={handleClearCart}
